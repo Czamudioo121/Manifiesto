@@ -212,10 +212,10 @@ body {
 .ps-nuestra,
 .ps-grande {
   font-size: calc(4.75 * var(--ut));
+  font-weight: 400;
   letter-spacing: .01em;
 }
-.ps-nuestra { font-weight: 400; }
-.ps-grande  { margin-left: .12em; }
+.ps-grande { margin-left: .12em; }
 
 .ps-somos-fila {
   display: flex;
@@ -406,7 +406,7 @@ body {
   .ps-numero  { font-size: 5rem; margin-right: .5rem; }
   .ps-titulo  { white-space: normal; }
   .ps-nuestra { font-size: 1.6rem; }
-  .ps-grande  { display: block; margin-left: 0; font-size: min(3.4rem, 14vw); margin-top: .15rem; }
+  .ps-grande  { display: block; margin-left: 0; font-weight: 700; font-size: min(3.4rem, 14vw); margin-top: .15rem; }
 
   .ps-somos-fila { margin-top: 1.25rem; gap: .5rem; }
   .ps-somos      { font-size: 1.5rem; margin-right: .5rem; }
