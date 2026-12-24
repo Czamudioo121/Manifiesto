@@ -26,12 +26,30 @@
     </div>
 
     <div class="mf-botones">
-      <button type="button" class="btn rounded-pill">Manifiesto</button>
-      <a href="./2-Personalidad.html" class="btn rounded-pill">Personalidad</a>
-      <a href="./3-Adaptaciones.html" class="btn rounded-pill">Adaptaciones</a>
-      <a href="./4-Estilos.html" class="btn rounded-pill">Estilos</a>
-      <a href="./5-Maximas.html" class="btn rounded-pill">Máximas</a>
+      <button type="button" class="btn rounded-pill"><span class="mf-num">01</span>Manifiesto</button>
+      <a href="./2-Personalidad.html" class="btn rounded-pill"><span class="mf-num">02</span>Personalidad</a>
+      <a href="./3-Adaptaciones.html" class="btn rounded-pill"><span class="mf-num">03</span>Adaptaciones</a>
+      <a href="./4-Estilos.html" class="btn rounded-pill"><span class="mf-num">04</span>Estilos</a>
+      <a href="./5-Maximas.html" class="btn rounded-pill"><span class="mf-num">05</span>Máximas</a>
     </div>
   </section>
+
+  <script>
+    document.querySelectorAll('.mf-botones .btn').forEach(function (boton) {
+      boton.addEventListener('click', function (e) {
+        if (!matchMedia('(max-width: 767.98px)').matches) return;
+        boton.classList.add('presionado');
+        if (boton.href) {
+          e.preventDefault();
+          setTimeout(function () { location.href = boton.href; }, 250);
+        } else {
+          setTimeout(function () { boton.classList.remove('presionado'); }, 400);
+        }
+      });
+    });
+    addEventListener('pageshow', function () {
+      document.querySelectorAll('.mf-botones .presionado').forEach(function (b) { b.classList.remove('presionado'); });
+    });
+  </script>
 </body>
 </html>
