@@ -10,51 +10,168 @@
 </head>
 
 <body>
-  <section class="personalidad">
+  <section class="personalidad" style="--rasgo: #8a0fd1">
+    <div class="ps-contenedor">
 
-    <h1 class="ps-titulo">
-      <span class="ps-numero">02</span><span class="ps-nuestra">Nuestra</span>
-      <span class="ps-grande">personalidad</span>
-    </h1>
+      <h1 class="ps-titulo">
+        <span class="ps-numero">02</span><span class="ps-nuestra">Nuestra</span>
+        <span class="ps-grande">personalidad</span>
+      </h1>
 
-    <div class="ps-tarjeta">
-      <div class="row g-4">
-
-        <div class="col-12 ps-col-somos">
-          <h2 class="ps-somos">Somos:</h2>
+      <div class="ps-somos-fila">
+        <h2 class="ps-somos">Somos:</h2>
+        <div class="ps-pestanas" role="tablist" aria-label="Rasgos de personalidad">
+          <button class="ps-pestana" role="tab" id="tab-buena-onda" aria-controls="ps-buena-onda" aria-selected="true" data-color="#8a0fd1">Buena onda</button>
+          <button class="ps-pestana" role="tab" id="tab-claros" aria-controls="ps-claros" aria-selected="false" tabindex="-1" data-color="#1157ff">Claros</button>
+          <button class="ps-pestana" role="tab" id="tab-genuinos" aria-controls="ps-genuinos" aria-selected="false" tabindex="-1" data-color="#159b1f">Genuinos</button>
+          <button class="ps-pestana" role="tab" id="tab-de-aqui" aria-controls="ps-de-aqui" aria-selected="false" tabindex="-1" data-color="#ffb700">De aquí</button>
         </div>
+      </div>
 
-        <div class="col-12 col-md-6 col-lg">
-          <h2 class="ps-rasgo" style="color:#8a0fd1">Buena onda</h2>
-          <p><b>Optimistas, prácticos y sin exceso de azúcar. Somos simpáticos.</b></p>
-          <p>Nos gusta aprovechar cada día y vemos los retos con buena cara :)<br>Eso sí, sin forzar sonrisas ni positivismo tóxico.</p>
-          <p>Humor ligero. Robamos sonrisas no carcajadas. Humanos, no robóticos.</p>
-        </div>
+      <div class="ps-tarjeta">
 
-        <div class="col-12 col-md-6 col-lg">
-          <h2 class="ps-rasgo" style="color:#1157ff">Claros</h2>
-          <p><b>Lo que es. Sin adornos.</b></p>
-          <p>No nos complicamos y no nos sobrevendemos.</p>
-          <p>Claros, transparentes, directos y fácil de entender. Sin adornos de más ni vueltas innecesarias.</p>
-        </div>
+        <article class="ps-slide activo" id="ps-buena-onda" role="tabpanel" aria-labelledby="tab-buena-onda">
+          <div class="ps-texto">
+            <h3 class="ps-rasgo">Buena onda</h3>
+            <p class="ps-lema">Optimistas, prácticos y sin exceso de azúcar. Somos simpáticos.</p>
+            <p>Nos gusta aprovechar cada día y vemos los retos con buena cara :)<br>Eso sí, sin forzar sonrisas ni positivismo tóxico.</p>
+            <p>Humor ligero. Robamos sonrisas no carcajadas. Humanos, no robóticos.</p>
+          </div>
+          <div class="ps-ejemplos">
+            <button class="ps-flecha ps-anterior" type="button" aria-label="Rasgo anterior">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 10H5M9.5 5.5 5 10l4.5 4.5"/></svg>
+            </button>
+            <div class="ps-col">
+              <p class="ps-veredicto ps-si"><img src="./img/icono-si.png" alt="">Así sí</p>
+              <div class="ps-hueco ps-cuadrado"><img alt="¿Se te quemó el agua? Pide con hasta 50% OFF" src="./img/buena-onda-si-cuadrado.png"></div>
+              <div class="ps-hueco ps-ancho"><img alt="El arte de dominguear. DiDi Food" src="./img/buena-onda-si-ancho.png"></div>
+            </div>
+            <div class="ps-col">
+              <p class="ps-veredicto ps-no"><img src="./img/icono-no.png" alt="">Así no</p>
+              <div class="ps-hueco ps-cuadrado"><img alt="¿Se te antoja un ramen? Pide con hasta 50% OFF" src="./img/buena-onda-no-cuadrado.png"></div>
+              <div class="ps-hueco ps-ancho"><img alt="Pide en domingo. DiDi Food" src="./img/buena-onda-no-ancho.png"></div>
+            </div>
+            <button class="ps-flecha ps-siguiente" type="button" aria-label="Rasgo siguiente">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10M10.5 5.5 15 10l-4.5 4.5"/></svg>
+            </button>
+            <div class="ps-puntos">
+              <button class="ps-punto activo" type="button" aria-label="Buena onda"></button>
+              <button class="ps-punto" type="button" aria-label="Claros"></button>
+              <button class="ps-punto" type="button" aria-label="Genuinos"></button>
+              <button class="ps-punto" type="button" aria-label="De aquí"></button>
+            </div>
+          </div>
+        </article>
 
-        <div class="col-12 col-md-6 col-lg">
-          <h2 class="ps-rasgo" style="color:#159b1f">Genuinos</h2>
-          <p><b>La vida como es.</b></p>
-          <p>Entendemos cómo es la vida y hablamos desde la empatía.<br>Mostramos la vida tal cual y a las personas como son, con todo y sus problemas.</p>
-          <p>Sonamos a gente real, no a empresa hablando corporativo. Nos vemos perfectamente imperfectos.</p>
-        </div>
+        <article class="ps-slide" id="ps-claros" role="tabpanel" aria-labelledby="tab-claros">
+          <div class="ps-texto">
+            <h3 class="ps-rasgo">Claros</h3>
+            <p class="ps-lema">Lo que es. Sin adornos.</p>
+            <p>No nos complicamos y no nos sobrevendemos.</p>
+            <p>Claros, transparentes, directos y fácil de entender. Sin adornos de más ni vueltas innecesarias.</p>
+          </div>
+          <div class="ps-ejemplos">
+            <div class="ps-col">
+              <p class="ps-veredicto ps-si"><img src="./img/icono-si.png" alt="">Así sí</p>
+              <div class="ps-hueco ps-cuadrado"><img alt="Solicita tu tarjeta en 5 y te la aprobamos en 15" src="./img/claros-si-cuadrado.png"></div>
+              <div class="ps-hueco ps-ancho"><img alt="Pide la de crédito en 5 minutos. DiDi Card" src="./img/claros-si-ancho.png"></div>
+            </div>
+            <div class="ps-col">
+              <p class="ps-veredicto ps-no"><img src="./img/icono-no.png" alt="">Así no</p>
+              <div class="ps-hueco ps-cuadrado"><img alt="Solicita tu tarjeta bien rápido y te la aprobamos aún más rápido" src="./img/claros-no-cuadrado.png"></div>
+              <div class="ps-hueco ps-ancho"><img alt="Solicita en poco tiempo la tarjeta a través de la app. DiDi Card" src="./img/claros-no-ancho.png"></div>
+            </div>
+          </div>
+        </article>
 
-        <div class="col-12 col-md-6 col-lg">
-          <h2 class="ps-rasgo" style="color:#ffb700">De aquí</h2>
-          <p><b>Locales no turistas.</b></p>
-          <p>Conocemos el lugar y a su gente. Entendemos las necesidades y el lenguaje local (sin parecer de fuera).</p>
-          <p>Cercanos y casuales. Idioma local, sin forzarlo.</p>
-        </div>
+        <article class="ps-slide" id="ps-genuinos" role="tabpanel" aria-labelledby="tab-genuinos">
+          <div class="ps-texto">
+            <h3 class="ps-rasgo">Genuinos</h3>
+            <p class="ps-lema">La vida como es.</p>
+            <p>Entendemos cómo es la vida y hablamos desde la empatía.<br>Mostramos la vida tal cual y a las personas como son, con todo y sus problemas.</p>
+            <p>Sonamos a gente real, no a empresa hablando corporativo. Nos vemos perfectamente imperfectos.</p>
+          </div>
+          <div class="ps-ejemplos">
+            <div class="ps-col">
+              <p class="ps-veredicto ps-si"><img src="./img/icono-si.png" alt="">Así sí</p>
+              <div class="ps-hueco ps-cuadrado"><img alt="¿La lluvia quiere arruinar tus planes? Escapa con 20% OFF" src="./img/genuinos-si-cuadrado.png"></div>
+              <div class="ps-hueco ps-ancho"><img alt="¿Volvés sin un mango? DiDi" src="./img/genuinos-si-ancho.png"></div>
+            </div>
+            <div class="ps-col">
+              <p class="ps-veredicto ps-no"><img src="./img/icono-no.png" alt="">Así no</p>
+              <div class="ps-hueco ps-cuadrado"><img alt="¡Amamos la lluvia! Por eso 20% OFF" src="./img/genuinos-no-cuadrado.png"></div>
+              <div class="ps-hueco ps-ancho"><img alt="Que el viaje se sienta como seguir de vacaciones. DiDi" src="./img/genuinos-no-ancho.png"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="ps-slide" id="ps-de-aqui" role="tabpanel" aria-labelledby="tab-de-aqui">
+          <div class="ps-texto">
+            <h3 class="ps-rasgo">De aquí</h3>
+            <p class="ps-lema">Locales no turistas.</p>
+            <p>Conocemos el lugar y a su gente. Entendemos las necesidades y el lenguaje local (sin parecer de fuera).</p>
+            <p>Cercanos y casuales. Idioma local, sin forzarlo.</p>
+          </div>
+          <div class="ps-ejemplos">
+            <div class="ps-col">
+              <p class="ps-veredicto ps-si"><img src="./img/icono-si.png" alt="">Así sí</p>
+              <div class="ps-hueco ps-cuadrado"><img alt="Parce, hay caldito de costilla con 50% OFF pa'l guayabo" src="./img/de-aqui-si-cuadrado.png"></div>
+              <div class="ps-hueco ps-ancho"><img alt="Cómodo posta. Pagando menos también. DiDi" src="./img/de-aqui-si-ancho.png"></div>
+            </div>
+            <div class="ps-col">
+              <p class="ps-veredicto ps-no"><img src="./img/icono-no.png" alt="">Así no</p>
+              <div class="ps-hueco ps-cuadrado"><img alt="Parce, chilaquiles con 50% OFF pa' la cruda" src="./img/de-aqui-no-cuadrado.png"></div>
+              <div class="ps-hueco ps-ancho"><img alt="Re cómodo, che. Pagando menos guita también. DiDi" src="./img/de-aqui-no-ancho.png"></div>
+            </div>
+          </div>
+        </article>
+
 
       </div>
     </div>
-
   </section>
+
+  <script>
+    (function () {
+      var seccion = document.querySelector('.personalidad');
+      var pestanas = seccion.querySelectorAll('.ps-pestana');
+      var slides = seccion.querySelectorAll('.ps-slide');
+      var puntos = seccion.querySelectorAll('.ps-punto');
+      var actual = 0;
+
+      function mostrar(i, enfocar) {
+        actual = (i + slides.length) % slides.length;
+        pestanas.forEach(function (p, j) {
+          var activa = j === actual;
+          p.setAttribute('aria-selected', activa);
+          p.tabIndex = activa ? 0 : -1;
+          slides[j].classList.toggle('activo', activa);
+          puntos[j].classList.toggle('activo', activa);
+        });
+        var ejemplos = slides[actual].querySelector('.ps-ejemplos');
+        ejemplos.prepend(anterior);
+        ejemplos.append(siguiente, puntosCaja);
+        seccion.style.setProperty('--rasgo', pestanas[actual].dataset.color);
+        if (enfocar) pestanas[actual].focus();
+      }
+
+      pestanas.forEach(function (p, j) {
+        p.addEventListener('click', function () { mostrar(j); });
+      });
+      puntos.forEach(function (p, j) {
+        p.addEventListener('click', function () { mostrar(j); });
+      });
+      var anterior = seccion.querySelector('.ps-anterior');
+      var siguiente = seccion.querySelector('.ps-siguiente');
+      var puntosCaja = seccion.querySelector('.ps-puntos');
+      anterior.addEventListener('click', function () { mostrar(actual - 1); });
+      siguiente.addEventListener('click', function () { mostrar(actual + 1); });
+
+      seccion.querySelector('.ps-pestanas').addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight') { mostrar(actual + 1, true); e.preventDefault(); }
+        if (e.key === 'ArrowLeft')  { mostrar(actual - 1, true); e.preventDefault(); }
+      });
+    })();
+  </script>
 </body>
 </html>
