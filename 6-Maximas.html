@@ -49,8 +49,39 @@
 
   </section>
 
+  <script src="./titulos.js"></script>
   <script>
     if (window.gsap && window.IntersectionObserver) {
+      // "guiño-guiño": cada mitad se cierra y se abre como un ojo, primero una y luego la otra.
+      function guinar(palabras) {
+        const { letras, restaurar } = window.titulos.separar(palabras);
+        const corte = letras.findIndex(letra => letra.textContent === "-");
+        const cerrar = { scaleY: 0.12, transformOrigin: "50% 58%", duration: 0.2, ease: "power2.in" };
+        const abrir = { scaleY: 1, duration: 0.5, ease: "back.out(2.5)" };
+        gsap.timeline({ onComplete: restaurar })
+          .to(letras.slice(0, corte), cerrar)
+          .to(letras.slice(0, corte), abrir, "+=0.08")
+          .to(letras.slice(corte + 1), cerrar, "-=0.25")
+          .to(letras.slice(corte + 1), abrir, "+=0.08");
+      }
+
+      // "No utilizar diminutivos": aparece diminuta y crece completa hasta su tamaño original.
+      // Se mueve letra por letra hacia el centro de la frase para no alterar los renglones.
+      function crecer(palabras, animacion, inicio) {
+        const { letras, restaurar } = window.titulos.separar(palabras);
+        const escala = 0.14;
+        const centros = letras.map(l => ({ x: l.offsetLeft + l.offsetWidth / 2, y: l.offsetTop + l.offsetHeight / 2 }));
+        const medio = eje => (Math.min(...centros.map(p => p[eje])) + Math.max(...centros.map(p => p[eje]))) / 2;
+        const x = medio("x"), y = medio("y");
+        gsap.set(letras, {
+          scale: escala,
+          x: i => (x - centros[i].x) * (1 - escala),
+          y: i => (y - centros[i].y) * (1 - escala)
+        });
+        animacion.to(letras, { scale: 1, x: 0, y: 0, duration: 1.4, ease: "power2.inOut", onComplete: restaurar }, inicio);
+        return restaurar;
+      }
+
       gsap.matchMedia().add({
         phone: "(max-width: 767.98px)",
         desktop: "(min-width: 768px)",
@@ -59,8 +90,8 @@
         if (conditions.reduced) return;
 
         const entrada = conditions.phone
-          ? { y: 18, scale: 0.98, duration: 0.8, stagger: 0.17, giro: -10 }
-          : { y: 32, scale: 0.96, duration: 1.1, stagger: 0.24, giro: -14 };
+          ? { y: 18, scale: 0.98, duration: 1.05, stagger: 0.45, giro: -10 }
+          : { y: 32, scale: 0.96, duration: 1.4, stagger: 0.6, giro: -14 };
 
         // Orden de lectura de la cuadrícula en cada tamaño.
         const tarjetas = gsap.utils.toArray(".maximas .mx-caja");
@@ -68,6 +99,7 @@
         tarjetas.sort((a, b) => posiciones.get(a).top - posiciones.get(b).top ||
                                 posiciones.get(a).left - posiciones.get(b).left);
 
+        let restaurarFrase;
         const animaciones = tarjetas.map(el => {
           const animacion = gsap.timeline({ paused: true });
           animacion.from(el, {
@@ -86,11 +118,17 @@
               .to(emoji, { rotation: 0, duration: 0.48, ease: "back.out(1.5)", clearProps: "transform" });
             animacion.add(guino, entrada.duration * 0.7);
           }
+          const palabras = el.querySelector("b");
+          if (palabras && window.titulos) {
+            if (el.matches(".mx-guino")) animacion.call(guinar, [palabras], entrada.duration * 0.75);
+            if (el.matches(".mx-diminutivos")) restaurarFrase = crecer(palabras, animacion, entrada.duration * 0.9);
+          }
           return animacion;
         });
 
         const observador = new IntersectionObserver(entries => {
-          let demora = 0;
+          // Las cajas esperan a que termine el título.
+          let demora = Math.max(0, (window.titulos?.fin(tarjetas[0]) ?? 0) - gsap.globalTimeline.time());
           tarjetas.forEach((el, i) => {
             if (!entries.some(entry => entry.target === el && entry.isIntersecting)) return;
             observador.unobserve(el);
@@ -99,7 +137,10 @@
           });
         });
         tarjetas.forEach(el => observador.observe(el));
-        return () => observador.disconnect();
+        return () => {
+          observador.disconnect();
+          restaurarFrase?.();
+        };
       });
     }
   </script>
