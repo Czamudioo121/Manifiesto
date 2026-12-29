@@ -133,6 +133,7 @@
 
   </section>
 
+  <script src="./titulos.js"></script>
   <script>
     if (window.gsap && window.ScrollTrigger) {
       gsap.registerPlugin(ScrollTrigger);
@@ -147,7 +148,7 @@
         const { phone, compacta, reduced } = conditions;
         if (reduced) return;
 
-        // En escritorio el tambaleo sigue al círculo. En tablet y móvil abre la sección.
+        // "balance" se tambalea en cuanto aparece su texto.
         const balance = document.querySelector(".ad-balance");
         const giro = phone ? 6 : 9;
         const tambaleo = gsap.timeline({ paused: true, onStart: () => vistos.add(balance), defaults: { ease: "sine.inOut" } })
@@ -161,11 +162,26 @@
           tambaleo.play();
         }, { threshold: 0.8 });
 
+        // Largo real de un trazo. Los que se estiran con su palabra se miden como se ven en pantalla;
+        // con su medida original, un pedazo aparecería antes de dibujarse.
+        function medir(trazo) {
+          const largo = trazo.getTotalLength();
+          if (!trazo.hasAttribute("vector-effect")) return Math.ceil(largo) + 2;
+          const matriz = trazo.getScreenCTM();
+          let total = 0, previo;
+          for (let i = 0; i <= 80; i++) {
+            const punto = trazo.getPointAtLength(largo * i / 80).matrixTransform(matriz);
+            if (previo) total += Math.hypot(punto.x - previo.x, punto.y - previo.y);
+            previo = punto;
+          }
+          return Math.ceil(total * 1.06) + 2;   // holgura por si la ventana cambia un poco de tamaño
+        }
+
         function entrada(el) {
           const tarjeta = el.matches(".pn-tarjeta");
-          const mensaje = el.matches(".cm-fila > *, .pn-texto > *");
-          const duracion = tarjeta ? (phone ? 0.85 : 1.1)
-            : mensaje ? (phone ? 0.65 : 0.8) : (phone ? 0.8 : 1);
+          const mensaje = el.matches(".pn-texto > *");
+          const duracion = tarjeta ? (phone ? 1.05 : 1.35)
+            : mensaje ? (phone ? 0.9 : 1.1) : (phone ? 1.35 : 1.7);
           const distancia = tarjeta ? (phone ? 22 : 40) : (phone ? 18 : 30);
           const animacion = gsap.timeline({
             paused: true,
@@ -176,40 +192,42 @@
             duration: duracion, ease: "power3.out", clearProps: "opacity,transform"
           });
 
+          // Los subrayados y trazos de una fila los anima cada texto; aquí se repetirían.
+          if (el.matches(".cm-fila")) return animacion;
+
           // El fondo avanza sin recortar las letras.
           el.querySelectorAll("mark").forEach(marca => {
             animacion.fromTo(marca, { backgroundSize: "0% 100%", backgroundRepeat: "no-repeat" }, {
-              backgroundSize: "100% 100%", duration: phone ? 0.55 : 0.7,
+              backgroundSize: "100% 100%", duration: phone ? 0.8 : 1,
               ease: "power2.inOut", clearProps: "backgroundSize,backgroundRepeat"
             }, duracion * 0.45);
           });
           el.querySelectorAll("svg path").forEach((trazo, i) => {
-            const largo = Math.ceil(trazo.getTotalLength()) + 2;
+            const largo = medir(trazo);
             animacion.fromTo(trazo, { strokeDasharray: largo, strokeDashoffset: largo }, {
-              strokeDashoffset: 0, duration: phone ? 0.7 : 0.9,
+              strokeDashoffset: 0, duration: phone ? 0.9 : 1.2,
               ease: "power2.inOut", clearProps: "strokeDasharray,strokeDashoffset"
             }, duracion * 0.5 + i * 0.12);
           });
-          if (!compacta && !vistos.has(balance) && el.querySelector(".ad-circulo")) {
-            animacion.call(() => observarBalance.observe(balance), [], "+=0.15");
-          }
           return animacion;
         }
 
         // Solo los elementos que entran juntos comparten el desfase de su fila.
-        function activar(elementos, pausa, siguiente = 0) {
+        // En escritorio la fila completa los activa, así entran en orden de lectura aunque no empiecen a la misma altura.
+        function activar(elementos, pausa, cola = { siguiente: 0 }, fila) {
           elementos.forEach(el => {
             if (vistos.has(el)) return;
             const animacion = entrada(el);
             ScrollTrigger.create({
-              trigger: el,
-              start: () => Math.min(el.getBoundingClientRect().top + window.scrollY - innerHeight * 0.85,
-                ScrollTrigger.maxScroll(window) - 1),
+              trigger: fila ?? el,
+              start: () => Math.min((fila ?? el).getBoundingClientRect().top + window.scrollY - innerHeight * 0.85,
+                ScrollTrigger.maxScroll(window) - 60),   // margen: la página se acorta un poco cuando todo ya entró
               once: true,
               onEnter: () => {
                 const ahora = gsap.globalTimeline.time();
-                const inicio = Math.max(ahora, siguiente);
-                siguiente = inicio + pausa;
+                // El título de su sección siempre va primero.
+                const inicio = Math.max(ahora, cola.siguiente, window.titulos?.fin(el) ?? 0);
+                cola.siguiente = inicio + (el === fila ? 0.3 : pausa);   // el fondo de la fila no detiene a su texto
                 animacion.delay(inicio - ahora).restart(true);
               }
             });
@@ -217,19 +235,32 @@
         }
 
         let inicioTextos = 0;
-        if (compacta && !vistos.has(balance) && ScrollTrigger.isInViewport(balance)) {
-          tambaleo.play();
-          inicioTextos = gsap.globalTimeline.time() + tambaleo.duration();
+        if (!vistos.has(balance) && ScrollTrigger.isInViewport(balance)) {
+          const ahora = gsap.globalTimeline.time();
+          // Arranca mientras sus últimas letras terminan de subir.
+          const inicio = Math.max(ahora, (window.titulos?.fin(balance) ?? 0) - 0.3);
+          tambaleo.delay(inicio - ahora).restart(true);
+          inicioTextos = inicio + tambaleo.duration() * .4;
+        } else if (!vistos.has(balance)) {
+          observarBalance.observe(balance);
         }
-        activar(document.querySelectorAll(".ad-cuerpo > p"), phone ? 0.18 : 0.2, inicioTextos);
+        activar(document.querySelectorAll(".ad-cuerpo > p"), phone ? 0.9 : 1.1,
+          { siguiente: inicioTextos }, compacta ? undefined : document.querySelector(".ad-cuerpo"));
         document.querySelectorAll(".pn-fila").forEach(fila => {
           const fotos = fila.querySelectorAll(".pn-tarjeta");
           const textos = fila.querySelectorAll(".pn-texto > *");
-          activar(compacta ? [...textos, ...fotos] : [...fotos, ...textos], compacta ? 0.12 : 0.18);
+          activar(compacta ? [...textos, ...fotos] : [...fotos, ...textos], compacta ? 0.35 : 0.45,
+            undefined, compacta ? undefined : fila);
         });
+        const colaFilas = { siguiente: 0 };
         document.querySelectorAll(".cm-fila").forEach(fila => {
-          activar([fila], 0);
-          activar([...fila.children], phone ? 0.15 : 0.18);
+          if (compacta) {
+            activar([fila], 0);
+            activar([...fila.children], phone ? 0.75 : 0.85);
+          } else {
+            // La segunda fila espera a que termine de entrar la primera.
+            activar([fila, ...fila.children], 0.85, colaFilas, fila);
+          }
         });
         return () => observarBalance.disconnect();
       });
