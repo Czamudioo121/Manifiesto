@@ -131,6 +131,7 @@
     </div>
   </section>
 
+  <script src="./titulos.js"></script>
   <script>
     (function () {
       var seccion = document.querySelector('.personalidad');
@@ -144,7 +145,8 @@
       let actual = 0;
       let manual = false;
       let visible = false;
-      let entrada, reloj;
+      let entrada, reloj, textos;
+      let listo = false;   // el contenido espera a que termine el título
 
       function valores() {
         if (innerWidth < 576) return { lectura: 10, y: 16, escala: .97, duracion: .7, pausa: .15, salida: .25 };
@@ -153,7 +155,8 @@
       }
 
       function sincronizar() {
-        const pausa = !visible || document.hidden;
+        const pausa = !listo || !visible || document.hidden;
+        textos?.paused(!listo || document.hidden);
         entrada?.paused(pausa);
         reloj?.paused(pausa);
       }
@@ -182,7 +185,8 @@
         visible = false;
         reloj?.revert();
         entrada?.revert();
-        reloj = entrada = null;
+        textos?.revert();
+        reloj = entrada = textos = null;
         actual = i;
         pestanas.forEach((p, j) => {
           const activa = j === actual;
@@ -212,9 +216,12 @@
 
         const v = valores();
         gsap.to(seccion, { '--rasgo': color, duration: v.salida * 2 - .1, overwrite: 'auto' });
+        textos = gsap.timeline({ paused: true }).from(slides[actual].querySelectorAll('.ps-rasgo, .ps-texto p'), {
+          opacity: 0, y: v.y * .6, duration: .6, stagger: .1, ease: 'power3.out'
+        });
         entrada = gsap.timeline({ paused: true });
         ejemplos.querySelectorAll('.ps-col').forEach((col, j) => {
-          const inicio = j * (v.pausa + .2);
+          const inicio = .25 + j * (v.pausa + .2);
           entrada.from(col.querySelector('.ps-veredicto'), {
             opacity: 0, scale: .8, rotation: j ? -8 : 0, duration: .4, ease: 'back.out(1.6)'
           }, inicio).from(col.querySelectorAll('.ps-hueco'), {
@@ -257,6 +264,17 @@
       });
       reducido.addEventListener('change', () => mostrar(actual));
       mostrar(0);
+
+      const espera = window.titulos ? window.titulos.fin(seccion) - gsap.globalTimeline.time() : 0;
+      if (espera > 0) {
+        gsap.from(seccion.querySelector('.ps-tarjeta'), {
+          opacity: 0, y: valores().y, duration: .7, delay: espera, ease: 'power3.out', clearProps: 'opacity,transform',
+          onStart() { listo = true; sincronizar(); }
+        });
+      } else {
+        listo = true;
+        sincronizar();
+      }
     })();
   </script>
 </body>
