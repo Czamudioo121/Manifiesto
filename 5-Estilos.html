@@ -153,6 +153,7 @@
     </div>
   </section>
 
+  <script src="./titulos.js"></script>
   <script>
     function ajustarEstilo() {
       var s = document.querySelector('.estilo');
@@ -194,14 +195,14 @@
         }
 
         const entrada = phone
-          ? { y: 24, duracion: 0.9, bloque: 0.5, pausa: 0.10 }
-          : { y: 45, duracion: 1.2, bloque: 0.65, pausa: 0.12 };
+          ? { y: 24, duracion: 1.1, bloque: 0.65, pausa: 0.16 }
+          : { y: 45, duracion: 1.45, bloque: 0.8, pausa: 0.2 };
         // Reservar el siguiente turno incluso si varias tarjetas ya están en pantalla.
-        let siguiente = gsap.globalTimeline.time() + (vistas.size ? 0 : 0.35);
+        let siguiente = Math.max(gsap.globalTimeline.time(), window.titulos?.fin(tarjetas[0]) ?? 0);
         function mostrar(secuencia) {
           const ahora = gsap.globalTimeline.time();
           const inicio = Math.max(ahora, siguiente);
-          siguiente = inicio + (desktop ? 0.2 : phone ? 0.4 : 0.3);
+          siguiente = inicio + (desktop ? 0.5 : 0.55);
           secuencia.delay(inicio - ahora).restart(true);
         }
 
