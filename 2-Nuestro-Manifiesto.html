@@ -90,6 +90,7 @@
 
   </section>
 
+  <script src="./titulos.js"></script>
   <script>
     if (window.gsap && window.ScrollTrigger) {
       gsap.registerPlugin(ScrollTrigger);
@@ -109,14 +110,14 @@
             : { central: 1, texto: .6, pausa: .1, imagen: .7, y: 16, giro: 2 };
 
         // Cada elemento espera su propia entrada. Solo se escalonan los visibles juntos.
-        function revelar(selector, preparar, pausa = 0) {
-          let siguiente = 0;
+        function revelar(selector, preparar, pausa = 0, entrada = "top 95%") {
+          let siguiente = window.titulos?.fin(document.querySelector(".nm-titulo")) ?? 0;
           document.querySelectorAll(selector).forEach(el => {
             if (!el.getClientRects().length || vistos.has(el)) return;
             const secuencia = gsap.timeline({ paused: true, defaults: { ease: "power3.out" } });
             preparar(secuencia, el);
             ScrollTrigger.create({
-              trigger: el, start: "top 95%", once: true,
+              trigger: el, start: entrada, once: true,
               onEnter() {
                 vistos.add(el);
                 const ahora = gsap.globalTimeline.time();
@@ -174,15 +175,25 @@
             { clipPath: "inset(0 0 0 0)", duration: .65, ease: "sine.inOut" });
         }, .12);
 
-        revelar(".nm-cierre > span", (tl, el) => {
-          if (el.matches(".nm-img-mejor")) {
-            const img = el.querySelector("img");
-            tl.from(img, { opacity: 0, scale: .65, duration: v.imagen, ease: "back.out(2)" })
-              .to(img, { rotation: -v.giro, duration: .22, repeat: 1, yoyo: true });
-          } else {
-            tl.from(el, { opacity: 0, y: v.y / 2, duration: v.texto });
-          }
-        }, .35);
+        // Cierre: entra palabra por palabra, "mejor" salta con rebote y al final llega "para todos."
+        const restaurarCierre = [];
+        revelar(".nm-cierre", (tl, el) => {
+          const [frase, final] = [...el.querySelectorAll(":scope > span:not(.nm-hueco)")].map(parte => {
+            const { letras, restaurar } = window.titulos.separar(parte);
+            restaurarCierre.push(restaurar);
+            return [...new Set(letras.map(letra => letra.parentElement))];
+          });
+          tl.from(frase, {
+            y: 70, opacity: 0, rotation: 10, fontVariationSettings: '"wght" 100',
+            duration: .65, stagger: .08, ease: "back.out(1.8)"
+          })
+            .from(el.querySelector(".nm-img-mejor img"), {
+              scale: 0, rotation: -25, duration: 1, ease: "elastic.out(1.1, .45)"
+            }, .65)
+            .from(final, { y: 70, opacity: 0, duration: .6, stagger: .1, ease: "back.out(1.8)" }, .95)
+            .call(() => restaurarCierre.splice(0).forEach(restaurar => restaurar()));
+        }, 0, "clamp(top 85%)");
+        return () => restaurarCierre.splice(0).forEach(restaurar => restaurar());
       });
       document.fonts?.ready.then(() => ScrollTrigger.refresh());
     }
