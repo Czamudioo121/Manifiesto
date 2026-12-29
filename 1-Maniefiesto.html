@@ -99,13 +99,25 @@
 
         const hola = portada.querySelector('.mf-hola');
         const saludo = hola.textContent;
+        function restaurar() {
+          hola.textContent = saludo;
+          hola.removeAttribute('aria-label');
+        }
+        // Cada letra aparece con un desvanecido suave que se encima con la siguiente.
         preparar(hola, .15, tl => {
-          const escritura = { letras: 0 };
-          tl.from(hola, { opacity: 0, duration: .08 })
-            .to(escritura, {
-              letras: saludo.length, duration: v.hola, ease: 'none', snap: 'letras',
-              onUpdate: () => { hola.textContent = saludo.slice(0, escritura.letras); }
-            }, 0);
+          hola.setAttribute('aria-label', saludo);
+          hola.replaceChildren(...[...saludo].map(letra => {
+            const span = document.createElement('span');
+            span.textContent = letra;
+            span.setAttribute('aria-hidden', 'true');
+            return span;
+          }));
+          const letras = [...hola.children];
+          gsap.set(letras, { opacity: 0 });
+          tl.to(letras, {
+            opacity: 1, duration: v.hola * .7, ease: 'sine.inOut', stagger: v.hola / saludo.length,
+            onComplete: restaurar
+          });
         });
 
         const frase = portada.querySelector('.mf-hablemos');
@@ -126,11 +138,11 @@
 
         const guino = portada.querySelector('.mf-guino img');
         preparar(guino, 2.6, tl => {
-          tl.from(guino, { opacity: 0, duration: .16 })
-            .to(guino, { opacity: .08, duration: .14, ease: 'sine.inOut' }, '+=.1')
-            .to(guino, { opacity: 1, duration: .08 })
-            .to(guino, { opacity: .08, duration: .14, ease: 'sine.inOut' }, '+=.14')
-            .to(guino, { opacity: 1, duration: .08 });
+          tl.from(guino, { opacity: 0, duration: v.texto, ease: 'sine.inOut' })
+            .from(guino, { scale: .92, y: v.y / 2, duration: v.texto * 1.2 }, 0)
+            .to(guino, { rotation: -2.5, duration: .3, ease: 'sine.inOut' }, v.texto)
+            .to(guino, { rotation: 2, duration: .4, ease: 'sine.inOut' })
+            .to(guino, { rotation: 0, duration: .45, ease: 'sine.inOut', clearProps: 'opacity,transform' });
         });
 
         const eventos = new AbortController();
@@ -149,7 +161,7 @@
           boton.addEventListener('pointerdown', mostrar, { signal: eventos.signal });
         });
         return () => {
-          hola.textContent = saludo;
+          restaurar();
           eventos.abort();
           observador.disconnect();
         };
