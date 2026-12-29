@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nuestro manifiesto · Recorrido - DiDi Brand Center</title>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    h1, ul, p { margin: 0; }
+    h1 { font-size: inherit; }
+    svg, img { vertical-align: middle; }
+/* COMÚN */
+:root {
+  --naranja: #ff5f14;
+  --cafe: #4b3f46;
+  --morado: #7a0dc4;
+}
+@font-face {
+  font-family: "DiDi Sans Variable";
+  src: url("./fonts/DiDiSansVariable.ttf") format("truetype");
+  font-weight: 100 900;
+}
+body {
+  margin: 0;
+  background: #fff;
+  font-family: "Didi Sans Pro", sans-serif;
+  font-weight: 100;
+  color: #3b2c35;
+  letter-spacing: .02em;
+}
+
+.nuestro {
+  --u: 12px;
+  width: 1200px;
+  position: relative;
+  height: calc(90 * var(--u));
+  overflow: hidden;
+  font-family: "DiDi Sans Variable", sans-serif;
+  font-variation-settings: "wght" 33;
+  font-size: calc(1.45 * var(--u));
+  font-weight: 400;
+  line-height: calc(2.1 * var(--u));
+  letter-spacing: 0;
+  color: #3b2c35;
+}
+.nuestro > *, .nm-numero, .nm-img-titulo { position: absolute; margin: 0; }
+.nuestro b { font-weight: 700; font-variation-settings: "wght" 100; }
+.nuestro p, .nm-lista { white-space: nowrap; }
+
+.nm-hueco { display: block; }
+.nm-hueco img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.nm-hueco:not(:has(img)) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed #e0b9a6;
+  background: #fff8f5;
+}
+.nm-hueco:not(:has(img))::before {
+  content: attr(data-guia);
+  padding: 0 .5em;
+  color: #a5684c;
+  font-size: max(10px, calc(1.1 * var(--u)));
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-align: center;
+  white-space: normal;
+}
+
+.nm-titulo { inset: 0 0 auto; }
+.nm-numero {
+  left: calc(3.55 * var(--u));
+  top: calc(3.2 * var(--u));
+  color: #ff4f00;
+  font-size: calc(11.2 * var(--u));
+  font-weight: 700;
+  font-variation-settings: "wght" 100;
+  line-height: 1;
+  letter-spacing: -.02em;
+}
+.nm-img-titulo { left: calc(32.9 * var(--u)); top: calc(2.05 * var(--u)); width: calc(33.45 * var(--u)); height: calc(7.1 * var(--u)); }
+.nm-img-central { left: calc(24.1 * var(--u)); top: calc(11.75 * var(--u)); width: calc(51.65 * var(--u)); height: calc(57.6 * var(--u)); }
+
+.nm-img-dias { left: calc(4 * var(--u)); top: calc(20.1 * var(--u)); width: calc(19.7 * var(--u)); height: calc(7.5 * var(--u)); }
+.nm-img-cumplir { left: calc(3.5 * var(--u)); top: calc(45.55 * var(--u)); width: calc(21.2 * var(--u)); height: calc(5.2 * var(--u)); }
+.nm-img-expertos { left: calc(5.4 * var(--u)); top: calc(68 * var(--u)); width: calc(24.8 * var(--u)); height: calc(6.85 * var(--u)); }
+.nm-lista,
+.nm-huequito { transform: rotate(-6deg); transform-origin: 0 0; }
+.nm-lista {
+  left: calc(6 * var(--u));
+  top: calc(28.7 * var(--u));
+  padding-left: calc(1.4 * var(--u));
+  line-height: calc(2 * var(--u));
+  list-style: none;
+}
+.nm-lista li { position: relative; }
+.nm-crece { display: inline-block; transform-origin: left center; }
+.nm-lista li::before { content: "•"; position: absolute; left: calc(-1.1 * var(--u)); }
+.nm-huequito { left: calc(5.8 * var(--u)); top: calc(52.7 * var(--u)); }
+
+.nm-creemos {
+  left: calc(78.6 * var(--u));
+  top: calc(21.7 * var(--u));
+  font-size: calc(1.86 * var(--u));
+  font-weight: 300;
+  font-variation-settings: "wght" 0;
+  line-height: calc(2 * var(--u));
+}
+.nm-img-complicada { left: calc(76.25 * var(--u)); top: calc(27.2 * var(--u)); width: calc(25 * var(--u)); height: calc(7.95 * var(--u)); }
+.nm-img-soluciones { left: calc(77.3 * var(--u)); top: calc(44.75 * var(--u)); width: calc(19.2 * var(--u)); height: calc(6.25 * var(--u)); }
+.nm-soluciones {
+  left: calc(77 * var(--u));
+  top: calc(51.3 * var(--u));
+  transform: rotate(3.5deg);
+  transform-origin: 0 0;
+}
+.nm-soluciones p { margin: 0 0 calc(2.1 * var(--u)); }
+.nm-subrayado { position: relative; }
+.nm-subrayado svg {
+  position: absolute;
+  left: -.2em;
+  bottom: -.2em;
+  width: calc(100% + .5em);
+  height: .4em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+/* Flechas y carita */
+.nm-flecha-1 { left: calc(15.65 * var(--u)); top: calc(60.9 * var(--u)); width: calc(2.75 * var(--u)); height: calc(6.4 * var(--u)); }
+.nm-flecha-2 { left: calc(33.3 * var(--u)); top: calc(68.15 * var(--u)); width: calc(5.75 * var(--u)); height: calc(4.8 * var(--u)); }
+.nm-flecha-3 { left: calc(76.8 * var(--u)); top: calc(16.75 * var(--u)); width: calc(6.5 * var(--u)); height: calc(2.95 * var(--u)); }
+.nm-flecha-4 { left: calc(85.65 * var(--u)); top: calc(36 * var(--u)); width: calc(3.7 * var(--u)); height: calc(6.85 * var(--u)); }
+.nm-flecha-5 { left: calc(93.8 * var(--u)); top: calc(73.15 * var(--u)); width: calc(2.4 * var(--u)); height: calc(6.65 * var(--u)); }
+.nm-carita { left: calc(75.45 * var(--u)); top: calc(37.4 * var(--u)); width: calc(5.75 * var(--u)); height: calc(2.7 * var(--u)); }
+.nm-adorno:not(:has(img))::before { padding: 0; font-size: calc(.9 * var(--u)); }
+
+.nm-cierre {
+  left: calc(6.4 * var(--u));
+  top: calc(77 * var(--u));
+  width: calc(87.2 * var(--u));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: calc(4.33 * var(--u));
+  font-weight: 300;
+  font-variation-settings: "wght" 0;
+  line-height: 1.2;
+  transform: rotate(-2deg);
+}
+.nm-img-mejor { flex: none; width: calc(16.55 * var(--u)); height: calc(8.85 * var(--u)); margin: 0 calc(-.4 * var(--u)); transform: rotate(2deg); }
+.nuestro .nm-expertos-movil { display: none; }
+
+
+    /* El lienzo conserva las coordenadas originales en todos los dispositivos. */
+    .visor { position: relative; height: 100vh; height: 100dvh; overflow: hidden; }
+    .nuestro { position: absolute; transform-origin: 0 0; }
+    .nuestro .nm-img-complicada { width: calc(23.6 * var(--u)); }
+    .controles {
+      position: absolute; inset: auto 0 0; display: flex; justify-content: center;
+      gap: .65rem; padding: .65rem .5rem calc(.75rem + env(safe-area-inset-bottom));
+      background: white; font: 600 .91rem "DiDi Sans Variable", sans-serif;
+    }
+    button { font: inherit; cursor: pointer; color: #493b42; background: #fff0e8;
+      border: none; border-radius: 2rem; padding: .72rem 1rem; min-height: 44px; }
+    #saltar { background: #ff5f14; color: #24140d; }
+    button:focus-visible { outline: 3px solid #7224a7; outline-offset: 2px; }
+    .lectura { position: absolute; text-align: center; width: 90%; left: 5%;
+      font: 330 clamp(1.6rem, 6vw, 3.2rem)/1.15 "DiDi Sans Variable", sans-serif; }
+    .lectura img { display:block; width: min(50%, 28vh); margin: .4em auto; }
+    .ampliado { position: absolute; inset: 0 0 var(--barra); overflow: auto; }
+    @media (max-width: 360px) { button { padding-inline: .7rem; font-size: .8rem; } }
+  </style>
+</head>
+<body>
+<main class="visor">
+  <div id="plano">
+  <section class="nuestro">
+
+    <h1 class="nm-titulo">
+      <span class="nm-numero">01</span>
+      <span class="nm-hueco nm-img-titulo" data-guia="Nuestro manifiesto">
+        <img alt="Nuestro manifiesto" src="./img/manifiesto-titulo.png">
+      </span>
+    </h1>
+
+    <div class="nm-hueco nm-img-central" data-guia="Existimos para darle la vuelta a tu día">
+      <img alt="Existimos para darle la vuelta a tu día" src="./img/manifiesto-central.png">
+    </div>
+
+    <div class="nm-hueco nm-adorno nm-flecha-2" data-guia="flecha 2">
+      <img alt="" src="./img/manifiesto-flecha-2.png">
+    </div>
+
+    <!-- Columna izquierda -->
+    <div class="nm-hueco nm-img-dias" data-guia="Toooooodos los días tienen lo suyo.">
+      <img alt="Todos los días tienen lo suyo." src="./img/manifiesto-dias.png">
+    </div>
+    <ul class="nm-lista">
+      <li>La alarma que <b>nadie</b> pidió.</li>
+      <li>El tráfico que conocemos bien.</li>
+      <li>La lista de pendientes que <br><b class="nm-crece">creeeeece</b> sola.</li>
+      <li>El refri <b>va-cí-o.</b></li>
+      <li>Rendir en el trabajo.</li>
+      <li>Ver a la abuela.</li>
+      <li>No cancelar la cena.</li>
+    </ul>
+    <div class="nm-hueco nm-img-cumplir" data-guia="Intentamos cumplir con todo">
+      <img alt="Intentamos cumplir con todo" src="./img/manifiesto-cumplir.png">
+    </div>
+    <p class="nm-huequito">Y entre un huequito y otro, <br>ir al gym (o intentarlo), <br>mandar a arreglar la <br>lavadora y pedir el súper.</p>
+    <div class="nm-hueco nm-adorno nm-flecha-1" data-guia="flecha 1">
+      <img alt="" src="./img/manifiesto-flecha-1.png">
+    </div>
+    <div class="nm-hueco nm-img-expertos" data-guia="Sí, ya somos expertos en sobrevivir al caos…">
+      <img alt="Sí, ya somos expertos en sobrevivir al caos del día a día, pero también merecemos disfrutarlo un poco más." src="./img/manifiesto-expertos.png">
+    </div>
+    <p class="nm-expertos-movil">Sí, ya somos expertos en sobrevivir al caos del día a día, pero también merecemos disfrutarlo un poco más.</p>
+
+    <!-- Columna derecha -->
+    <div class="nm-hueco nm-adorno nm-flecha-3" data-guia="flecha 3">
+      <img alt="" src="./img/manifiesto-flecha-3.png">
+    </div>
+    <p class="nm-creemos">En DiDi creemos <br>que <b>la vida no <br>tendría que ser tan</b></p>
+    <div class="nm-hueco nm-img-complicada" data-guia="complicada">
+      <img alt="complicada" src="./img/manifiesto-complicada.png">
+    </div>
+    <div class="nm-hueco nm-adorno nm-carita" data-guia="carita">
+      <img alt="" src="./img/manifiesto-carita.png">
+    </div>
+    <div class="nm-hueco nm-adorno nm-flecha-4" data-guia="flecha 4">
+      <img alt="" src="./img/manifiesto-flecha-4.png">
+    </div>
+    <div class="nm-hueco nm-img-soluciones" data-guia="Creamos soluciones para la vida real">
+      <img alt="Creamos soluciones para la vida real" src="./img/manifiesto-soluciones.png">
+    </div>
+    <div class="nm-soluciones">
+      <p><b>La de todos los días.</b> <br>Pedir comida o <span class="nm-subrayado">el súper,<svg viewBox="0 0 60 6" preserveAspectRatio="none" aria-hidden="true"><path d="M1 2C20 4 40 4 59 3"/></svg></span> <br>moverte de un lugar a otro, <br>pagar servicios, sacar una <br>tarjeta, pedir un préstamo, <br>comprar un vuelo... lo que <br>toque hoy.</p>
+      <p>Porque cuando las cosas <br>funcionan, todo se siente un <br>poco <b>más ligero.</b></p>
+    </div>
+    <div class="nm-hueco nm-adorno nm-flecha-5" data-guia="flecha 5">
+      <img alt="" src="./img/manifiesto-flecha-5.png">
+    </div>
+
+    <!-- Cierre -->
+    <p class="nm-cierre">
+      <span>Y así, la vida se va poniendo</span>
+      <span class="nm-hueco nm-img-mejor" data-guia="mejor">
+        <img alt="mejor" src="./img/manifiesto-mejor.png">
+      </span>
+      <span>para todos.</span>
+    </p>
+
+  </section>
+  </div>
+  <div class="controles">
+    <button id="pausa" type="button">Pausar</button>
+    <button id="saltar" type="button">Saltar animación</button>
+  </div>
+</main>
+<script>
+  const visor = document.querySelector('.visor');
+  const plano = document.querySelector('#plano');
+  const mapa = document.querySelector('.nuestro');
+  const pausa = document.querySelector('#pausa');
+  const saltar = document.querySelector('#saltar');
+  const barra = document.querySelector('.controles');
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)');
+  const cierre = mapa.querySelector('.nm-cierre');
+  const lectura = cierre.cloneNode(true);
+  lectura.className = 'lectura';
+  lectura.setAttribute('aria-hidden', 'true');
+  lectura.hidden = true;
+  visor.insertBefore(lectura, barra);
+  const elementos = [...mapa.children];
+  const grupo = selector => [...mapa.querySelectorAll(selector)];
+  const titulo = grupo('.nm-titulo');
+  const izquierda = [
+    grupo('.nm-img-dias, .nm-lista'),
+    grupo('.nm-img-cumplir, .nm-huequito'),
+    grupo('.nm-img-expertos')
+  ];
+  const centro = grupo('.nm-img-central');
+  const derecha = [
+    grupo('.nm-creemos, .nm-img-complicada, .nm-carita'),
+    grupo('.nm-img-soluciones, .nm-soluciones')
+  ];
+  let recorrido, terminado = false, enPausa = false, ampliado = false;
+  let ancho, alto;
+  mapa.style.visibility = 'hidden';
+
+  function medir() {
+    ancho = visor.clientWidth;
+    alto = visor.clientHeight - barra.offsetHeight;
+    visor.style.setProperty('--barra', barra.offsetHeight + 'px');
+  }
+
+  function limpiar() {
+    recorrido?.kill();
+    recorrido = null;
+    if (window.gsap) gsap.set([mapa, lectura, ...centro], { clearProps: "transform" });
+    for (const el of [mapa, ...elementos, ...grupo('.nm-numero'), lectura]) el.removeAttribute('style');
+    lectura.hidden = true;
+    plano.classList.remove('ampliado');
+    plano.replaceChildren(mapa);
+    medir();
+  }
+
+  function encuadre(x, y, w, h, margen = .88, limite = 2.25) {
+    const scale = Math.min(ancho / w * margen, alto / h * margen, limite);
+    return { x: ancho / 2 - (x + w / 2) * scale, y: alto / 2 - (y + h / 2) * scale, scale };
+  }
+
+  function finalizar() {
+    terminado = true;
+    limpiar();
+    pausa.textContent = 'Repetir';
+    saltar.textContent = ampliado ? 'Ver completa' : 'Ampliar';
+    medir();
+    const vista = encuadre(0, 0, mapa.offsetWidth, mapa.offsetHeight, .98);
+    if (ampliado) {
+      const zoom = Math.max(1, vista.scale * 1.55);
+      const espacio = document.createElement('div');
+      espacio.style.cssText = 'position:relative;overflow:hidden;margin:auto;width:' +
+        mapa.offsetWidth * zoom + 'px;height:' + mapa.offsetHeight * zoom + 'px';
+      plano.classList.add('ampliado');
+      plano.append(espacio);
+      espacio.append(mapa);
+      mapa.style.transform = 'scale(' + zoom + ')';
+      plano.scrollTo(0, 0);
+    } else {
+      mapa.style.transform = 'translate(' + vista.x + 'px,' + vista.y + 'px) scale(' + vista.scale + ')';
+    }
+    pausa.hidden = !window.gsap;
+  }
+
+  function iniciar(progreso = 0) {
+    if (!window.gsap) return finalizar();
+    limpiar();
+    terminado = ampliado = false;
+    pausa.textContent = enPausa ? 'Continuar' : 'Pausar';
+    saltar.textContent = 'Saltar animación';
+    medir();
+    const estrecho = ancho < 850 && alto > ancho * .75;
+    const completa = encuadre(0, 0, mapa.offsetWidth, mapa.offsetHeight, .98);
+    const origen = mapa.getBoundingClientRect();
+    // Medir antes de aplicar el zoom, incluyendo los textos inclinados.
+    function foco(bloque, margen) {
+      const rects = bloque.map(el => el.getBoundingClientRect());
+      const x = Math.min(...rects.map(r => r.left));
+      const y = Math.min(...rects.map(r => r.top));
+      return encuadre(x - origen.left, y - origen.top,
+        Math.max(...rects.map(r => r.right)) - x,
+        Math.max(...rects.map(r => r.bottom)) - y, margen);
+    }
+    const inicio = foco(grupo('.nm-img-titulo'), .77);
+    const vistas = [...izquierda, ...derecha].map(b => foco(b, .85));
+    const final = foco([cierre], .92);
+    const principal = foco(centro, .87);
+    const tl = recorrido = gsap.timeline({ paused: true, onComplete: finalizar,
+      defaults: { ease: 'power2.inOut' } });
+    gsap.set(mapa, inicio);
+    gsap.set(elementos, { opacity: 0 });
+    gsap.set('.nm-numero', { opacity: 0 });
+    tl.to(titulo, { opacity: 1, duration: .85 });
+    let anterior = titulo;
+
+    function acercar(bloque, destino, espera) {
+      const t = tl.duration() + espera;
+      tl.to(anterior, { opacity: 0, duration: .55 }, t)
+        .to(mapa, { ...destino, duration: 1.25 }, t)
+        .to(bloque, { opacity: 1, duration: .68, stagger: .1 }, t + .55);
+      anterior = bloque;
+    }
+
+    acercar(izquierda[0], vistas[0], 1.3);
+    acercar(izquierda[1], vistas[1], 7);
+    acercar(izquierda[2], vistas[2], 4.5);
+
+    const abrir = tl.duration() + 4;
+    tl.to(mapa, { ...completa, duration: 1.65 }, abrir)
+      .to([...titulo, ...izquierda.flat(), ...grupo('.nm-numero, .nm-flecha-1, .nm-flecha-2')],
+        { opacity: 1, duration: .8 }, abrir + .45)
+      .fromTo(centro, { scale: .45, opacity: 0 }, {
+        scale: 1, opacity: 1, duration: 1.25, ease: 'back.out(1.25)', immediateRender: false
+      }, abrir + 1.3)
+      .to([...titulo, ...izquierda.flat(), ...grupo('.nm-flecha-1, .nm-flecha-2')],
+        { opacity: 0, duration: .6 }, abrir + 2.65)
+      .to(mapa, { ...principal, duration: 1.15 }, abrir + 2.65);
+
+    anterior = centro;
+    acercar(derecha[0], vistas[3], 3.2);
+    acercar(derecha[1], vistas[4], 3.5);
+    const remate = tl.duration() + 8;
+    tl.to(anterior, { opacity: 0, duration: .55 }, remate)
+      .to(mapa, { ...final, duration: 1.3 }, remate);
+    if (estrecho) {
+      lectura.hidden = false;
+      gsap.set(lectura, { opacity: 0, top: (alto - lectura.offsetHeight) / 2 });
+    }
+    const frase = estrecho ? lectura : cierre;
+    tl.to(frase, { opacity: 1, duration: .8 }, remate + .7);
+    const salida = tl.duration() + 3.8;
+    if (estrecho) tl.to(lectura, { opacity: 0, scale: .45, duration: .85 }, salida);
+    tl.to(mapa, { ...completa, duration: 1.85 }, salida)
+      .to(elementos, { opacity: 1, duration: 1 }, salida + .45);
+    tl.progress(progreso).paused(enPausa || document.hidden);
+  }
+
+  pausa.onclick = () => {
+    if (terminado) { enPausa = false; iniciar(); return; }
+    enPausa = !enPausa;
+    pausa.textContent = enPausa ? 'Continuar' : 'Pausar';
+    recorrido?.paused(enPausa);
+  };
+  saltar.onclick = () => {
+    if (terminado) ampliado = !ampliado;
+    finalizar();
+  };
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && (!terminado || ampliado)) saltar.click();
+  });
+  document.addEventListener('visibilitychange', () => recorrido?.paused(document.hidden || enPausa));
+  reducido.addEventListener('change', () => { if (reducido.matches) finalizar(); });
+  let ajuste;
+  new ResizeObserver(() => {
+    if (ancho === visor.clientWidth && alto === visor.clientHeight - barra.offsetHeight) return;
+    cancelAnimationFrame(ajuste);
+    ajuste = requestAnimationFrame(() => {
+      if (terminado) finalizar();
+      else if (recorrido) iniciar(recorrido.progress());
+    });
+  }).observe(visor);
+  window.addEventListener('load', async () => {
+    await document.fonts.ready;
+    if (terminado || reducido.matches) finalizar();
+    else iniciar();
+  });
+</script>
+</body>
+</html>

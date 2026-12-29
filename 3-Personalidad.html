@@ -7,6 +7,7 @@
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
   <link rel="stylesheet" href="./styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 </head>
 
 <body>
@@ -136,40 +137,126 @@
       var pestanas = seccion.querySelectorAll('.ps-pestana');
       var slides = seccion.querySelectorAll('.ps-slide');
       var puntos = seccion.querySelectorAll('.ps-punto');
-      var actual = 0;
+      const anterior = seccion.querySelector('.ps-anterior');
+      const siguiente = seccion.querySelector('.ps-siguiente');
+      const puntosCaja = seccion.querySelector('.ps-puntos');
+      const reducido = matchMedia('(prefers-reduced-motion: reduce)');
+      let actual = 0;
+      let manual = false;
+      let visible = false;
+      let entrada, reloj;
 
-      function mostrar(i, enfocar) {
-        actual = (i + slides.length) % slides.length;
-        pestanas.forEach(function (p, j) {
-          var activa = j === actual;
+      function valores() {
+        if (innerWidth < 576) return { lectura: 10, y: 16, escala: .97, duracion: .7, pausa: .15, salida: .25 };
+        if (innerWidth <= 1024) return { lectura: 9, y: 22, escala: .96, duracion: .8, pausa: .20, salida: .30 };
+        return { lectura: 8, y: 30, escala: .95, duracion: .9, pausa: .25, salida: .35 };
+      }
+
+      function sincronizar() {
+        const pausa = !visible || document.hidden;
+        entrada?.paused(pausa);
+        reloj?.paused(pausa);
+      }
+
+      // Observar los ejemplos del rasgo activo, independientemente del título.
+      const observador = new IntersectionObserver(registros => {
+        for (const registro of registros) {
+          if (slides[actual].contains(registro.target)) visible = registro.intersectionRatio >= .25;
+        }
+        sincronizar();
+      }, { threshold: .25 });
+      document.addEventListener('visibilitychange', sincronizar);
+
+      function detener() {
+        manual = true;
+        reloj?.revert();
+        reloj = null;
+        puntosCaja.classList.remove('automatico');
+      }
+
+      function mostrar(indice, enfocar = false) {
+        const foco = document.activeElement;
+        const i = (indice + slides.length) % slides.length;
+        const cambio = i !== actual;
+        observador.disconnect();
+        visible = false;
+        reloj?.revert();
+        entrada?.revert();
+        reloj = entrada = null;
+        actual = i;
+        pestanas.forEach((p, j) => {
+          const activa = j === actual;
           p.setAttribute('aria-selected', activa);
           p.tabIndex = activa ? 0 : -1;
           slides[j].classList.toggle('activo', activa);
           puntos[j].classList.toggle('activo', activa);
+          puntos[j].setAttribute('aria-current', activa);
         });
-        var ejemplos = slides[actual].querySelector('.ps-ejemplos');
-        ejemplos.prepend(anterior);
-        ejemplos.append(siguiente, puntosCaja);
-        seccion.style.setProperty('--rasgo', pestanas[actual].dataset.color);
+        const ejemplos = slides[actual].querySelector('.ps-ejemplos');
+        if (cambio) {
+          ejemplos.prepend(anterior);
+          ejemplos.append(siguiente, puntosCaja);
+          if (foco === anterior || foco === siguiente || puntosCaja.contains(foco)) {
+            foco.focus({ preventScroll: true });
+          }
+        }
         if (enfocar) pestanas[actual].focus();
+        const color = pestanas[actual].dataset.color;
+        const animar = window.gsap && !reducido.matches;
+        puntosCaja.classList.toggle('automatico', Boolean(animar && !manual));
+        if (!animar) {
+          window.gsap?.killTweensOf(seccion);
+          seccion.style.setProperty('--rasgo', color);
+          return;
+        }
+
+        const v = valores();
+        gsap.to(seccion, { '--rasgo': color, duration: v.salida * 2 - .1, overwrite: 'auto' });
+        entrada = gsap.timeline({ paused: true });
+        ejemplos.querySelectorAll('.ps-col').forEach((col, j) => {
+          const inicio = j * (v.pausa + .2);
+          entrada.from(col.querySelector('.ps-veredicto'), {
+            opacity: 0, scale: .8, rotation: j ? -8 : 0, duration: .4, ease: 'back.out(1.6)'
+          }, inicio).from(col.querySelectorAll('.ps-hueco'), {
+            opacity: 0, y: v.y, scale: v.escala, duration: v.duracion,
+            stagger: v.pausa, ease: 'power3.out'
+          }, inicio + .15);
+        });
+
+        // La entrada se reproduce también en modo manual. Solo el reloj cambia de rasgo.
+        if (!manual) {
+          reloj = gsap.timeline({ paused: true, onComplete: () => {
+            if (!manual) mostrar(actual + 1);
+          }});
+          reloj.fromTo(puntos[actual], { '--progreso': 0 }, {
+            '--progreso': 1, duration: v.lectura, ease: 'none'
+          }, entrada.duration()).to(ejemplos.querySelectorAll('.ps-col'), {
+            opacity: 0, duration: v.salida, ease: 'power1.in'
+          });
+        }
+        observador.observe(ejemplos);
       }
 
-      pestanas.forEach(function (p, j) {
-        p.addEventListener('click', function () { mostrar(j); });
-      });
-      puntos.forEach(function (p, j) {
-        p.addEventListener('click', function () { mostrar(j); });
-      });
-      var anterior = seccion.querySelector('.ps-anterior');
-      var siguiente = seccion.querySelector('.ps-siguiente');
-      var puntosCaja = seccion.querySelector('.ps-puntos');
-      anterior.addEventListener('click', function () { mostrar(actual - 1); });
-      siguiente.addEventListener('click', function () { mostrar(actual + 1); });
+      function elegir(i, enfocar) {
+        detener();
+        mostrar(i, enfocar);
+      }
 
-      seccion.querySelector('.ps-pestanas').addEventListener('keydown', function (e) {
-        if (e.key === 'ArrowRight') { mostrar(actual + 1, true); e.preventDefault(); }
-        if (e.key === 'ArrowLeft')  { mostrar(actual - 1, true); e.preventDefault(); }
+      seccion.addEventListener('pointerdown', e => {
+        if (e.target.closest('button')) detener();
       });
+      seccion.addEventListener('focusin', detener);
+      pestanas.forEach((p, j) => p.addEventListener('click', () => elegir(j)));
+      puntos.forEach((p, j) => p.addEventListener('click', () => elegir(j)));
+      anterior.addEventListener('click', () => elegir(actual - 1));
+      siguiente.addEventListener('click', () => elegir(actual + 1));
+      seccion.querySelector('.ps-pestanas').addEventListener('keydown', e => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        elegir(actual + (e.key === 'ArrowRight' ? 1 : -1), true);
+      });
+      reducido.addEventListener('change', () => mostrar(actual));
+      mostrar(0);
     })();
   </script>
 </body>
